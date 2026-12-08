@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Notice Board</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Course Notice Board</h1>
+      <p>CET 322 — Official Course &amp; Lab Announcements</p>
+    </header>
+
+    <form id="notice-form" class="card">
+      <label for="title">Announcement Title</label>
+      <input type="text" id="title" name="title" placeholder="e.g., Lab 3 Room Change" required />
+
+      <label for="content">Message</label>
+      <textarea id="content" name="content" rows="3" placeholder="Write the announcement details..." required></textarea>
+
+      <button type="submit">Post Notice</button>
+    </form>
+
+    <section>
+      <h2>Published Notices</h2>
+      <div id="notices-list"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
