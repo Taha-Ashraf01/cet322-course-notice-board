@@ -7,24 +7,40 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="bg-accent"></div>
+
   <main class="container">
-    <header class="header">
+    <header class="header animate-down">
+      <div class="badge">SUTech • CET 322 Cloud Computing</div>
       <h1>Course Notice Board</h1>
-      <p>CET 322 — Official Course &amp; Lab Announcements</p>
+      <p>Official Course Announcements, Lab Updates &amp; Schedule Notices</p>
     </header>
 
-    <form id="notice-form" class="card">
-      <label for="title">Announcement Title</label>
-      <input type="text" id="title" name="title" placeholder="e.g., Lab 3 Room Change" required />
+    <form id="notice-form" class="card animate-up">
+      <div class="form-group">
+        <label for="title">Announcement Title</label>
+        <input type="text" id="title" name="title" placeholder="e.g., Lab 3 Room Change" required />
+      </div>
 
-      <label for="content">Message</label>
-      <textarea id="content" name="content" rows="3" placeholder="Write the announcement details..." required></textarea>
+      <div class="form-group">
+        <label for="content">Message</label>
+        <textarea id="content" name="content" rows="3" placeholder="Write the announcement details..." required></textarea>
+      </div>
 
-      <button type="submit">Post Notice</button>
+      <div class="form-footer">
+        <span id="status-msg" class="status-msg" aria-live="polite"></span>
+        <button type="submit" id="submit-btn">
+          <span class="btn-text">Post Notice</span>
+          <span class="btn-icon">→</span>
+        </button>
+      </div>
     </form>
 
-    <section>
-      <h2>Published Notices</h2>
+    <section class="notices-section">
+      <div class="section-header">
+        <h2>Published Notices</h2>
+        <span id="notices-count" class="count-pill">0</span>
+      </div>
       <div id="notices-list"></div>
     </section>
   </main>
