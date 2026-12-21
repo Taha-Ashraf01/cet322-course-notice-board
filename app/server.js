@@ -1,69 +1,60 @@
 const express = require("express");
-const sqlite3 = require("sqlite3").verbose();
 const path = require("path");
-const fs = require("fs");
+const { createNoticeStore } = require("./notice-store");
 
-const app = express();
-const PORT = process.env.PORT || 3000;
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, "notices.db");
+async function start() {
+  const store = await createNoticeStore(process.env);
+  const app = express();
+  const port = process.env.PORT || 3000;
 
-fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+  app.use(express.json());
+  app.use(express.static(path.join(__dirname, "public")));
 
-const db = new sqlite3.Database(DB_PATH, (err) => {
-  if (err) {
-    console.error("Database connection error:", err.message);
-    process.exit(1);
-  }
-  console.log("Connected to SQLite database at:", DB_PATH);
-});
-
-db.serialize(() => {
-  db.run(`
-    CREATE TABLE IF NOT EXISTS notices (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      title TEXT NOT NULL,
-      content TEXT NOT NULL,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
-});
-
-app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
-
-app.get("/api/notices", (req, res) => {
-  db.all("SELECT id, title, content, created_at FROM notices ORDER BY id DESC", [], (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: "Failed to fetch notices" });
+  app.get("/api/notices", async (req, res) => {
+    try {
+      res.json(await store.listNotices());
+    } catch (err) {
+      console.error("Failed to fetch notices:", err.message);
+      res.status(500).json({ error: "Failed to fetch notices" });
     }
-    res.json(rows);
   });
-});
 
-app.post("/api/notices", (req, res) => {
-  const title = (req.body.title || "").trim();
-  const content = (req.body.content || "").trim();
+  app.post("/api/notices", async (req, res) => {
+    const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
+    const content = typeof req.body?.content === "string" ? req.body.content.trim() : "";
 
-  if (!title || !content) {
-    return res.status(400).json({ error: "Title and message are required" });
-  }
-
-  db.run(
-    "INSERT INTO notices (title, content) VALUES (?, ?)",
-    [title, content],
-    function (err) {
-      if (err) {
-        return res.status(500).json({ error: "Failed to save notice" });
-      }
-      res.status(201).json({ id: this.lastID, title, content });
+    if (!title || !content) {
+      return res.status(400).json({ error: "Title and message are required" });
     }
-  );
-});
 
-app.get("/health", (req, res) => {
-  res.json({ status: "ok" });
-});
+    try {
+      const id = await store.addNotice(title, content);
+      res.status(201).json({ id, title, content });
+    } catch (err) {
+      console.error("Failed to save notice:", err.message);
+      res.status(500).json({ error: "Failed to save notice" });
+    }
+  });
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+  app.get("/health", (req, res) => {
+    res.json({ status: "ok" });
+  });
+
+  app.get("/ready", async (req, res) => {
+    try {
+      await store.checkReady();
+      res.json({ status: "ok" });
+    } catch (err) {
+      res.status(503).json({ status: "unavailable" });
+    }
+  });
+
+  app.listen(port, "0.0.0.0", () => {
+    console.log(`Server running on http://localhost:${port}`);
+  });
+}
+
+start().catch((err) => {
+  console.error("Failed to start:", err.message);
+  process.exitCode = 1;
 });
