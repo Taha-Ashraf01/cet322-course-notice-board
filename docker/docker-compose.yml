@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: noticeboard-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: notice_board
+      POSTGRES_USER: notice_app
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the .env file}
+    volumes:
+      - noticeboard_data:/var/lib/postgresql/data
+      - ./app/db/postgres.sql:/docker-entrypoint-initdb.d/01-notices.sql:ro
+    networks:
+      - noticeboard-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notice_app -d notice_board"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build:
+      context: ./app
+    image: retaj-course-notice-board:1.0
+    container_name: noticeboard-app
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      DB_ENGINE: postgres
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: notice_board
+      DB_USER: notice_app
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the .env file}
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 8s
+      retries: 5
+      start_period: 10s
+    networks:
+      - noticeboard-network
+
+volumes:
+  noticeboard_data:
+
+networks:
+  noticeboard-network:
+    driver: bridge

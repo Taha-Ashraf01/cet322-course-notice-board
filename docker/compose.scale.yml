@@ -1,0 +1,5 @@
+services:
+  app:
+    container_name: !reset null
+    ports: !override
+      - "3001-3004:3000"
