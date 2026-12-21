@@ -3,7 +3,7 @@
 This folder documents the **Stage 1** deployment of the Course Notice Board on an Ubuntu Server VM (`cloud-server-01`).
 
 ## Environment
-- **OS:** Ubuntu Server (NAT network mode to keep the IP stable at `192.168.180.129`)
+- **OS:** Ubuntu Server (NAT network adapter at `192.168.180.129`)
 - **Web Server / Reverse Proxy:** Nginx
 - **Application:** Node.js / Express (`Course Notice Board`)
 - **Database:** PostgreSQL (`notice_board` database, `notices` table)
