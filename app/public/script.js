@@ -14,8 +14,9 @@ function escapeHtml(text) {
 
 function formatDate(dateStr) {
   if (!dateStr) return "Just now";
-  const date = new Date(dateStr + "Z");
-  if (isNaN(date.getTime())) return dateStr;
+  const timestamp = dateStr.includes("T") ? dateStr : dateStr.replace(" ", "T") + "Z";
+  const date = new Date(timestamp);
+  if (isNaN(date.getTime())) return "Unknown date";
   return date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
