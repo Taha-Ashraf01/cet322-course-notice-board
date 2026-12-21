@@ -1,0 +1,31 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: noticeboard-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: noticeboard-app
+  template:
+    metadata:
+      labels:
+        app: noticeboard-app
+    spec:
+      containers:
+        - name: noticeboard-app
+          image: retaj-course-notice-board:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: noticeboard-config
+            - secretRef:
+                name: noticeboard-secret
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
