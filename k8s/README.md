@@ -1,4 +1,4 @@
-﻿# CET322 Course Notice Board - Stage 3
+# CET322 Course Notice Board - Stage 3
 
 ## Overview
 
@@ -480,3 +480,137 @@ and remote database configuration must be confirmed before
 Stage 4 integration.
 
 Stage 3 resources should be preserved for demonstration.
+
+## Final Stage 3 Verification and Updated Measurements
+
+Test date: December 21, 2026.
+
+### Infrastructure Verification
+
+| Component | Verified result |
+| --- | --- |
+| Kubernetes node | Ready, v1.37.0 |
+| Application replicas | 4/4 Ready |
+| PostgreSQL replicas | 1/1 Ready |
+| Container restarts | 0 |
+| PersistentVolumeClaim | Bound |
+| PersistentVolume | Bound |
+| Health endpoint | OK |
+| Readiness endpoint | OK |
+| Notices API | All three records returned |
+
+### Idle Resource Measurements
+
+The workload consisted of four application replicas
+and one PostgreSQL replica.
+
+A 120-second idle preparation period was followed by
+three measurements at 30-second intervals.
+
+All memory values below are in MiB.
+
+| Component | Sample 1 | Sample 2 | Sample 3 | Average |
+| --- | --- | --- | --- | --- |
+| Application replicas | 210 | 210 | 170 | 196.67 |
+| PostgreSQL | 53 | 53 | 52 | 52.67 |
+| Total workload | 263 | 263 | 222 | 249.33 |
+| Minikube node | 1367 | 1367 | 1264 | 1332.67 |
+
+Average workload CPU: 13.67 millicores.
+
+Average Minikube node CPU: 224 millicores.
+
+These measurements supersede the earlier memory
+snapshot for idle-memory reporting.
+
+### Disk Usage Measurements
+
+| Component | Measured size |
+| --- | --- |
+| Backing filesystem used space | 5.4 GiB |
+| Container runtime directory | 1.8 GiB |
+| Kubelet directory | 1.4 MiB |
+| PostgreSQL data directory | 46.2 MiB |
+| Application image | 76.3 MB |
+| PostgreSQL image | 119 MB |
+| Combined reported image sizes | 195.3 MB |
+| Requested PVC capacity | 1 GiB |
+
+Persistent volume host path:
+
+`/tmp/hostpath-provisioner/course-notice-board/db-pvc`
+
+The backing filesystem includes shared storage.
+Container runtime usage includes infrastructure images
+and previously loaded images.
+
+These measurements overlap and must not be added
+together as total application disk consumption.
+
+### Live Availability and Self-Healing Test
+
+The application Service was monitored using 60
+HTTP requests to the notices API.
+
+Each response was checked for the presence of
+the three expected notice IDs.
+
+| Metric | Result |
+| --- | --- |
+| Total requests | 60 |
+| Successful requests | 60 |
+| Failed requests | 0 |
+| Data mismatches | 0 |
+| Observed request success | 100% |
+| Deleted application Pod | notice-board-78499546b7-mphk7 |
+| Replacement Pod | notice-board-78499546b7-cpv77 |
+| Replacement Pod IP | 10.244.0.15 |
+| Ready application Pods after recovery | 4 |
+| Ready PostgreSQL Pods | 1 |
+| Preserved database records | 3/3 |
+| Current container restarts | 0 |
+
+All monitored requests succeeded.
+
+The deleted application Pod was replaced automatically,
+and all three database records remained available
+after recovery.
+
+This finite sampling test does not establish guaranteed
+zero downtime. Screenshot evidence should establish
+the timing of Pod deletion relative to HTTP monitoring.
+
+### Final Table 7 Results
+
+| Required metric | Stage 3 result |
+| --- | --- |
+| Time to start service | 11.11 seconds, warm application startup |
+| Disk space used | 1.8 GiB runtime storage; 46.2 MiB database data; 195.3 MB reported workload image sizes |
+| Idle memory | 249.33 MiB workload; 1332.67 MiB node |
+| Behaviour when application is stopped | Automatic Pod replacement; earlier recovery measured at 11.01 seconds; 60/60 successful requests in the final monitoring test |
+| Effort to run four copies | One scaling command; 21.38 seconds |
+
+### Additional Measurement Limitations
+
+- Idle measurements represent three samples rather than
+  a long-duration performance benchmark.
+- Identical consecutive readings may reflect the
+  Metrics Server refresh interval.
+- Node memory includes Kubernetes infrastructure.
+- Disk usage is not an isolated application-only total.
+- Startup and storage measurement scopes should be
+  aligned across all four deployment models.
+- Successful sampled requests do not prove continuous
+  availability between samples.
+
+### Final Technical Status
+
+Stage 3 implementation and final technical verification
+are complete.
+
+The remaining work consists of evidence organization,
+repository review, team integration and demonstration
+preparation.
+
+Stage 4 integration remains dependent on external
+Ubuntu VM and PostgreSQL connection details.
