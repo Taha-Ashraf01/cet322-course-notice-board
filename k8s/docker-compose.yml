@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the .env file}
     volumes:
       - noticeboard_data:/var/lib/postgresql/data
-      - ./app/db/postgres.sql:/docker-entrypoint-initdb.d/01-notices.sql:ro
+      - ../docker/app/db/postgres.sql:/docker-entrypoint-initdb.d/01-notices.sql:ro
     networks:
       - noticeboard-network
     healthcheck:
@@ -20,7 +20,7 @@ services:
 
   app:
     build:
-      context: ./app
+      context: ../docker/app
     image: retaj-course-notice-board:1.0
     container_name: noticeboard-app
     restart: unless-stopped
